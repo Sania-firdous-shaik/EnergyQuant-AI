@@ -1,3 +1,4 @@
+import { publicDemo } from './api'
 import React, { type FormEvent, type ReactNode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
@@ -99,7 +100,7 @@ function MarketPage({ id, overview, runs, show }: { id: string; overview: boolea
   const rows = data?.rows ?? []
   const weather = useMutation({mutationFn: () => api<{rows: Row[]; data_type: string}>('/weather/forecast')})
   return <><Status loading={request.isPending} error={request.error}/>{data && <>
-    {!overview && <div className="toolbar"><label>From <input type="date" value={start} onChange={e => { setStart(e.target.value); setOffset(0) }}/></label><label>Through <input type="date" value={end} onChange={e => { setEnd(e.target.value); setOffset(0) }}/></label><button disabled={weather.isPending} onClick={() => weather.mutate()}>Fetch current weather forecast</button></div>}
+    {!overview && <div className="toolbar"><label>From <input type="date" value={start} onChange={e => { setStart(e.target.value); setOffset(0) }}/></label><label>Through <input type="date" value={end} onChange={e => { setEnd(e.target.value); setOffset(0) }}/></label><button disabled={publicDemo || weather.isPending} onClick={() => weather.mutate()}>Fetch current weather forecast</button></div>}
     <Status loading={weather.isPending} error={weather.error}/>
     {!overview && weather.data && <Panel title="Central Germany weather forecast" detail="Open-Meteo · fetched on request"><Chart rows={weather.data.rows} fields={['temperature']} label="Current Open-Meteo temperature forecast" unit="°C"/></Panel>}
     {overview && <div className="market-strip">
@@ -151,22 +152,22 @@ function DataPage({ dataset, all, select }: {dataset?: Dataset; all: Dataset[]; 
   const merge = useMutation({mutationFn: (other_dataset_id: string) => api<{id: string}>(`/datasets/${dataset?.id}/merge`, {other_dataset_id}),
     onSuccess: result => { qc.invalidateQueries({queryKey: ['datasets']}); select(result.id) } })
   const r = useMutation({ mutationFn: () => api<Record<string, unknown> & {plot_data?: Row[]; arima_forecast?: Row[]; acf?: number[]; pacf?: number[]} >(`/datasets/${dataset?.id}/eda?runtime=r`) })
-  return <><div className="overview-grid"><Panel title="Upload observations"><form className="form" onSubmit={e => {e.preventDefault(); upload.mutate(new FormData(e.currentTarget))}}>
+  return <><fieldset disabled={publicDemo}><div className="overview-grid"><Panel title="Upload observations"><form className="form" onSubmit={e => {e.preventDefault(); upload.mutate(new FormData(e.currentTarget))}}>
     <label>CSV format <select value={source} onChange={e => setSource(e.target.value)}><option value="csv">Normalized UTC CSV</option><option value="smard">SMARD day-ahead export</option></select></label>
     <label>CSV file <input type="file" name="file" accept=".csv" required/></label><button className="primary" disabled={upload.isPending}>Validate and import</button>
     <Status loading={upload.isPending} error={upload.error}/></form></Panel>
     <Panel title="Import from source"><form className="form" onSubmit={e => {e.preventDefault(); remote.mutate(new FormData(e.currentTarget))}}>
       <label>Source <select name="source" value={remoteSource} onChange={e => setRemoteSource(e.target.value)}><option value="open_meteo">Open-Meteo archive</option><option value="entsoe">ENTSO-E day-ahead prices</option></select></label>
       <label>Start <input type="date" name="start" required/></label><label>End <input type="date" name="end" required/></label><button className="primary" disabled={remote.isPending}>Import observations</button><Status loading={remote.isPending} error={remote.error}/>
-    </form></Panel></div>
+    </form></Panel></div></fieldset>
     {dataset && all.some(item => item.id !== dataset.id) && <Panel title="Merge dataset versions" detail="Join on UTC delivery time">
       <form className="form" onSubmit={e => {e.preventDefault(); merge.mutate(String(new FormData(e.currentTarget).get('dataset')))}}><label>Second dataset <select name="dataset" required>
         <option value="">Choose dataset</option>{all.filter(item => item.id !== dataset.id).map(item => <option key={item.id} value={item.id}>{item.source}</option>)}</select></label>
-        <button className="primary" disabled={merge.isPending}>Create merged dataset</button><Status error={merge.error} loading={merge.isPending}/></form></Panel>}
+        <button className="primary" disabled={publicDemo || merge.isPending}>Create merged dataset</button><Status error={merge.error} loading={merge.isPending}/></form></Panel>}
     {dataset && <><Panel title="Validation report" detail={dataset.source}><Values values={{ coverage_start: dataset.quality.start, coverage_end: dataset.quality.latest, duplicates: dataset.quality.duplicates, missing_intervals: dataset.quality.missing_intervals }}/><Table rows={Object.entries(dataset.quality.missing_percent).map(([field, missing_percent]) => ({field, missing_percent, anomalies: dataset.quality.anomalies[field]}))}/><ul className="audit">{dataset.quality.audit.map(item => <li key={item}>{item}</li>)}</ul></Panel>
       <Panel title="Observation preview" detail="First eight UTC intervals"><Status loading={preview.isPending} error={preview.error}/>
         {preview.data && <><Table rows={preview.data.rows}/><Values values={Object.fromEntries(Object.keys(dataset.quality.missing_percent).map(field => [field, preview.data?.units[field]]))}/></>}
-      </Panel><Panel title="R statistical diagnostics"><div className="toolbar"><button onClick={() => r.mutate()} disabled={r.isPending}>Run stationarity and ARIMA diagnostics</button></div><Status loading={r.isPending} error={r.error}/>{r.data && <Values values={Object.fromEntries(Object.entries(r.data).filter(([, value]) => typeof value === 'number'))}/>}</Panel>{r.data?.plot_data && <Panel title="R diagnostics plot" detail="ggplot2 coordinates"><Chart rows={r.data.plot_data} fields={['y']} x="x" label="R time series visualization"/></Panel>}
+      </Panel><Panel title="R statistical diagnostics"><div className="toolbar"><button onClick={() => r.mutate()} disabled={publicDemo || r.isPending}>Run stationarity and ARIMA diagnostics</button></div><Status loading={r.isPending} error={r.error}/>{r.data && <Values values={Object.fromEntries(Object.entries(r.data).filter(([, value]) => typeof value === 'number'))}/>}</Panel>{r.data?.plot_data && <Panel title="R diagnostics plot" detail="ggplot2 coordinates"><Chart rows={r.data.plot_data} fields={['y']} x="x" label="R time series visualization"/></Panel>}
         {r.data?.arima_forecast && <Panel title="R ARIMA projection" detail="80% and 95% model intervals"><Chart rows={r.data.arima_forecast} fields={['estimate','lower_80','upper_80','lower_95','upper_95']} x="horizon" label="R forecast and uncertainty intervals"/></Panel>}
         {r.data?.acf && <Panel title="R serial dependence"><Chart rows={r.data.acf.slice(1).map((acf, i) => ({lag: i + 1, acf, pacf: r.data?.pacf?.[i] ?? null}))} fields={['acf','pacf']} x="lag" type="bar" label="R autocorrelation and partial autocorrelation"/>
           <p className="body-text">ADF tests a unit root. KPSS tests stationarity. Ljung–Box tests for remaining autocorrelation in model residuals. Interpret p-values together with the plots and model assumptions.</p></Panel>}</>}
@@ -193,7 +194,7 @@ function SubmitAnalysis({ id, kind, runs, show }: { id: string; kind: string; ru
     job.mutate(body)
   }
   return <><Panel title={kind === 'workflow' ? 'Analytical objective' : kind === 'forecast' ? 'Model configuration' : kind === 'scenario' ? 'Scenario configuration' : 'Simulation configuration'}>
-    <form className="form" onSubmit={submit}>
+    {publicDemo ? <p>Open a precomputed result below. Training and execution are available locally.</p> : <form className="form" onSubmit={submit}>
     {kind === 'forecast' && <><label>Target <select name="target"><option value="price">Day-ahead price</option><option value="demand">Electricity demand</option><option value="wind">Wind generation</option><option value="solar">Solar generation</option></select></label>
       <label>Model <select name="model" value={modelChoice} onChange={e => setModelChoice(e.target.value)}><option value="optimize">Optimize and explain</option><option value="xgboost">XGBoost</option><option value="lightgbm">LightGBM</option><option value="sarima">SARIMA</option><option value="r_arima">R auto.ARIMA</option><option value="seasonal_naive">Seasonal naive</option><option value="persistence">Persistence</option><option value="moving_average">Moving average</option><option value="linear">Linear regression</option><option value="ridge">Ridge</option><option value="ensemble">Ridge and seasonal ensemble</option><option value="compare">Compare models</option></select></label>
       <Numeric name="lead" value={36} min={24} max={48}/><Numeric name="horizon" value={24} min={1} max={48}/>{modelChoice === 'optimize' ? <><Numeric key="optimization-trials" name="trials" value={6} min={3} max={12}/>
@@ -208,7 +209,7 @@ function SubmitAnalysis({ id, kind, runs, show }: { id: string; kind: string; ru
       <Numeric name="cost" value={.5} min={0} step={.01}/><Numeric name="slippage" value={.25} min={0} step={.01}/><Numeric name="threshold" value={2} min={0} step={.01}/><Numeric name="confidence" value={.95} min={.51} max={.99} step={.01}/><label className="check"><input type="checkbox" name="enforce_gate"/>Exclude decisions at or after day-ahead gate closure</label></>}
     {kind === 'scenario' && <><label>Shock <select name="kind">{['heat', 'cold', 'low_wind', 'wind_drop', 'demand_spike', 'renewable_variability', 'price_shock', 'missing', 'delayed', 'renewable_surplus', 'negative_prices', 'outage', 'combined'].map(name => <option value={name} key={name}>{name.replaceAll('_', ' ')}</option>)}</select></label><Numeric name="hours" value={72} min={24} max={336}/><Numeric name="seed" value={42} min={0}/><Numeric name="severity" value={1} min={.1} max={3} step={.1}/><label className="check"><input type="checkbox" name="robustness"/>Compare price forecast robustness (price shock only)</label></>}
     {kind === 'workflow' && <><label className="wide">Objective<textarea name="objective" minLength={3} maxLength={1000} required defaultValue="Evaluate the historical price forecast and trading risk."/></label><label className="check"><input type="checkbox" name="require_approval"/>Require approval before execution</label></>}
-    <button className="primary" disabled={job.isPending}>{kind === 'forecast' ? (modelChoice === 'optimize' ? 'Optimize and evaluate' : 'Train and evaluate') : kind === 'backtest' ? 'Run backtest' : kind === 'workflow' ? 'Run workflow' : 'Generate scenario'}</button><Status error={job.error}/></form>
+    <button className="primary" disabled={job.isPending}>{kind === 'forecast' ? (modelChoice === 'optimize' ? 'Optimize and evaluate' : 'Train and evaluate') : kind === 'backtest' ? 'Run backtest' : kind === 'workflow' ? 'Run workflow' : 'Generate scenario'}</button><Status error={job.error}/></form>}
     {kind === 'backtest' && !forecasts.length && <p className="empty">Train a price model in Forecasting Lab before running a backtest.</p>}
     </Panel>
     {kind === 'backtest' && strategies.data && <Panel title="Economic hypotheses"><Values values={strategies.data}/></Panel>}
@@ -381,8 +382,8 @@ function AssistantPage({ id }: {id: string}) {
       else setMessages(previous => [...previous, {question, ...response}])
     }})
   return <><Panel title="Market questions"><form className="form" onSubmit={event => {event.preventDefault(); ask.mutate(String(new FormData(event.currentTarget).get('question')))}}
-    ><label className="wide">Question <textarea name="question" required minLength={3} maxLength={1000} placeholder="What is the latest available price?"/></label><button className="primary" disabled={ask.isPending}>Search evidence</button></form>
-    <Status loading={ask.isPending} error={ask.error}/>
+    ><label className="wide">Question <textarea name="question" required minLength={3} maxLength={publicDemo ? 500 : 1000} placeholder={publicDemo ? "What is residual load?" : "What is the latest available price?"}/></label><button className="primary" disabled={ask.isPending}>Search evidence</button></form>
+    {publicDemo && <p>Ask about public market concepts. Questions may be sent to Groq. Avoid sharing personal information.</p>}<Status loading={ask.isPending} error={ask.error}/>
     {(token ? history.data ?? [] : [...messages].reverse()).map((message, i) => <article className="answer" key={i}><h3>{message.question}</h3>{message.mode && <small>{message.mode}</small>}<p>{message.answer.split(/(\[\d+\])/g).map((part, index) => {
       const id = /^\[(\d+)\]$/.exec(part)?.[1]
       const citation = id && message.citations.find(item => item.id === Number(id))
@@ -391,7 +392,7 @@ function AssistantPage({ id }: {id: string}) {
     })}</p>
       <ul>{message.citations.map(citation => <li key={citation.id}>[{citation.id}] {citation.source ? <a href={citation.source} target="_blank" rel="noreferrer">{citation.title}</a> : citation.title}
         <details><summary>{citation.section ?? 'Evidence excerpt'}{citation.retrieved && ` · retrieved ${citation.retrieved}`}</summary><p>{citation.excerpt}</p></details></li>)}</ul>{message.diagnostics && <details><summary>Retrieval diagnostics</summary><Values values={Object.fromEntries(Object.entries(message.diagnostics).filter(([, value]) => !Array.isArray(value)))}/></details>}</article>)}</Panel>
-    <Panel title="Private knowledge documents" detail="PDF · Markdown · text"><form className="form" onSubmit={event => {event.preventDefault(); ingest.mutate(new FormData(event.currentTarget))}}>
+    {!publicDemo && <Panel title="Private knowledge documents" detail="PDF · Markdown · text"><form className="form" onSubmit={event => {event.preventDefault(); ingest.mutate(new FormData(event.currentTarget))}}>
       <label>Title <input name="title" minLength={3} maxLength={180} required/></label>
       <label>Source URL <input name="source" type="url" required/></label>
       <label>Document <input name="file" type="file" accept=".pdf,.md,.txt" required/></label>
@@ -403,13 +404,13 @@ function AssistantPage({ id }: {id: string}) {
           {deleteId === item.id ? <><button onClick={() => {remove.mutate(item.id); setDeleteId('')}}>Confirm removal</button>
             <button onClick={() => setDeleteId('')}>Keep</button></> : <button onClick={() => setDeleteId(item.id)}>Remove</button>}
         </div>)}</div></>}
-      </Panel><Evaluations/></>
+      </Panel>}{!publicDemo && <Evaluations/>}</>
 }
 function Settings({ onAuth }: {onAuth: () => void}) {
   const [mode, setMode] = useState('login')
   const data = useQuery({queryKey: ['settings'], queryFn: () => api<Record<string, unknown>>('/settings')})
   const auth = useMutation({mutationFn: (body: unknown) => api<{token: string}>('/auth/' + mode, body), onSuccess: result => {setToken(result.token); onAuth()}})
-  return <><Panel title="Account">{token ? <div className="toolbar"><span>Signed in</span><button onClick={() => {setToken(''); onAuth()}}>Sign out</button></div> :
+  return <><Panel title="Account">{publicDemo ? <p>Accounts are available in the local workspace.</p> : token ? <div className="toolbar"><span>Signed in</span><button onClick={() => {setToken(''); onAuth()}}>Sign out</button></div> :
     <form className="form" onSubmit={e => {e.preventDefault(); auth.mutate(Object.fromEntries(new FormData(e.currentTarget)))}}>
     <label>Action <select value={mode} onChange={e => setMode(e.target.value)}><option value="login">Sign in</option><option value="register">Register</option></select></label>
     <label>Email <input name="email" type="email" required/></label><label>Password <input name="password" type="password" minLength={12} maxLength={128} required/></label>
@@ -454,7 +455,7 @@ function App() {
     <span className="market-label"><span className="status-dot"/> DE–LU <em>Germany–Luxembourg</em></span>
     <label className="dataset-label">Dataset <select aria-label="Active dataset" value={datasetId} onChange={e => select(e.target.value)}>{!dataset && <option value={demo}>Historical sample</option>}
       {(datasetQuery.data ?? []).map(item => <option key={item.id} value={item.id}>{item.source}</option>)}</select></label></header>
-    <main><Status error={datasetQuery.error}/><div className="page-heading"><div><h1>{heading}</h1><p>{descriptions[path]}</p></div>{dataset && <span className="coverage">{date(dataset.quality.start)} – {date(dataset.quality.latest)}</span>}</div>
+    <main>{publicDemo && <div role="status" className="toolbar">Public demo · Synthetic data · Precomputed research results</div>}<Status error={datasetQuery.error}/><div className="page-heading"><div><h1>{heading}</h1><p>{descriptions[path]}</p></div>{dataset && <span className="coverage">{date(dataset.quality.start)} – {date(dataset.quality.latest)}</span>}</div>
       <Routes>
         <Route path="/" element={<MarketPage id={datasetId} overview runs={runs} show={id => {openRun(id); document.getElementById('analysis')?.scrollIntoView()}}/>}/>
         <Route path="/market" element={<MarketPage id={datasetId} overview={false} runs={runs} show={openRun}/>}/>

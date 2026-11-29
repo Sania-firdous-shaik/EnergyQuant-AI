@@ -27,7 +27,8 @@ export type Result = {
 }
 export type Run = {id: string; state: string; kind: string; dataset_id: string; created_at: string; config?: Row; events?: string[]; optimization_progress?: Row; result?: Result; error?: string}
 const base = import.meta.env.VITE_API_URL ?? ''
-export let token = localStorage.getItem('eq-token') ?? ''
+export const publicDemo = import.meta.env.VITE_PUBLIC_DEMO === "true"
+export let token = publicDemo ? "" : localStorage.getItem('eq-token') ?? ''
 export function setToken(value: string) {
   token = value
   if (value) localStorage.setItem('eq-token', value)

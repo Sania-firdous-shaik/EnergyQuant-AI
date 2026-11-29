@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: energyquant-demo
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./deployment/demo/Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DEMO_ORIGINS
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        sync: false
+      - key: DEMO_ASSISTANT_PER_MINUTE
+        value: '12'

@@ -97,3 +97,7 @@ See [research notebooks](notebooks/README.md), the [data dictionary](documentati
 The original project source code is available under the [MIT License](LICENSE).
 Third-party datasets and dependencies are governed by their respective terms.
 See [dataset licensing and attribution](documentation/DATA_LICENSES.md).
+
+## Recruiter demo deployment
+
+The separate [public demo configuration](documentation/DEPLOYMENT.md#read-only-recruiter-demo) serves all twelve pages with synthetic data and labelled, precomputed forecast, SHAP, trading, risk, scenario and workflow results. Visitors can explore the results and ask rate-limited, source-cited market questions. Training, accounts and uploads remain available in the full local research workspace.

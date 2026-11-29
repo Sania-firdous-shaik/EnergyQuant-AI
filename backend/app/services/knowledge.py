@@ -5,9 +5,6 @@ from pathlib import Path
 import re
 from time import perf_counter
 
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
-
 from app.rag.generation import INJECTION, synthesize
 from app.rag.vector import retrieve
 
@@ -37,7 +34,17 @@ def corpus(uploaded=()):
     return chunks, metadata
 
 
-def extract_answer(question, uploaded=(), *, use_vectors=True, generate=False, history=(), local_only=False):
+def lexical_scores(strings, query):
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
+    vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
+    matrix = vectorizer.fit_transform(strings)
+    return cosine_similarity(vectorizer.transform([query]), matrix)[0]
+
+
+def extract_answer(question, uploaded=(), *, use_vectors=True, generate=False, history=(), local_only=False,
+                   score=lexical_scores):
     if INJECTION.search(question):
         return {"answer": ABSTAIN, "citations": [], "mode": "abstained", "claims": [],
                 "diagnostics": {"retrieval_ms": 0., "total_ms": 0., "retrieved": [], "verification": "blocked_input"}}
@@ -50,9 +57,7 @@ def extract_answer(question, uploaded=(), *, use_vectors=True, generate=False, h
     if history:
         context = re.sub(r"\[[^\]]*\]", "", " ".join(history[-2:]))
         query = f"{query} {query} {context}"[:1400]
-    vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
-    matrix = vectorizer.fit_transform(strings)
-    scores = cosine_similarity(vectorizer.transform([query]), matrix)[0]
+    scores = score(strings, query)
     semantic = retrieve(query, [chunk for chunk, meta in zip(chunks, metadata) if not meta[2]]) if use_vectors else {}
     lexical_floor = float(os.getenv("RAG_LEXICAL_THRESHOLD", ".16"))
     strong_semantic = float(os.getenv("RAG_STRONG_SEMANTIC_THRESHOLD", ".76"))

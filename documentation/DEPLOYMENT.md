@@ -52,3 +52,47 @@ docker compose --env-file /path/to/energyquant-host.env \
 The override requires a current Compose v2 release with `!reset` support. It removes direct host port bindings for PostgreSQL and FastAPI and keeps the frontend on loopback. Configure an HTTPS reverse proxy on the VM to forward to `127.0.0.1:8080`. The browser and API share an origin, so `CORS_ORIGINS` can be empty. Keep the optional infrastructure profile off unless the services have private, authenticated access.
 
 Keep the public ingress behind an access gate for the controlled trial. Configure edge limits for authentication, uploads, analysis submission and the assistant. Cap request bodies at the proxy, prevent direct traffic around it, and verify client identity and forwarded headers. The API's limiter is per process and per visible peer. Test restart recovery, database backup restore and workload memory under the selected host before expanding access. No cloud resources were created for this audit.
+
+## Read-only recruiter demo
+
+The separate public API serves a committed, compressed fixture with 1,440 synthetic hourly observations, an optimized price forecast with locally computed SHAP values, a backtest and risk report, a low-wind scenario, and an agent research report. The UI labels these results as precomputed. Filters, charts, explanation selection and report downloads remain interactive. Rebuild the fixtures locally with `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python scripts/build_public_demo.py` from the repository root. This runs the full research pipeline offline.
+
+### Run locally
+
+```sh
+docker build -f deployment/demo/Dockerfile -t energyquant-public-demo .
+docker run --rm --memory=512m --cpus=0.1 -p 127.0.0.1:18200:8000 \
+  -e DEMO_ORIGINS=http://localhost:18201 energyquant-public-demo
+```
+
+In another shell:
+
+```sh
+cd frontend
+npm ci
+VITE_PUBLIC_DEMO=true VITE_API_URL=http://localhost:18200 npm run dev -- --port 18201
+```
+
+Open `http://localhost:18201`. In Forecasting Lab, select the completed optimization result under Saved analyses. Open the completed backtest from Risk Analytics to inspect risk. The assistant uses public excerpts when Groq is unavailable.
+
+### Vercel and Render
+
+1. For an eligible personal, noncommercial portfolio, configure Vercel Hobby with root directory `frontend`, Vite preset, build command `npm run build` and output `dist`. The existing `frontend/vercel.json` handles the twelve direct route URLs.
+2. On Render, after approval, use the repository root and the included `render.yaml` Blueprint, or create a Free Docker Web Service using `deployment/demo/Dockerfile`. Set health check to `/api/health`. The image honors Render's `PORT`.
+3. In Vercel set `VITE_PUBLIC_DEMO=true` and `VITE_API_URL=https://YOUR-SERVICE.onrender.com` with no trailing slash. In Render set `DEMO_ORIGINS=https://YOUR-PROJECT.vercel.app` with no trailing slash. Add preview origins explicitly only if needed.
+4. In **Render only**, set `GROQ_API_KEY` to the provider key, `GROQ_MODEL` to an enabled chat model supporting JSON mode, and `DEMO_ASSISTANT_PER_MINUTE=12` (allowed range 1–30). Set `RAG_MAX_TOKENS=512` to limit each model response. Never use a `VITE_` prefix for a credential. The app runs without Groq credentials and serves cited extracts. The public demo never needs `DATABASE_URL`, `JWT_SECRET`, ENTSO-E credentials, R, Redis or Qdrant.
+5. Verify the production origin, a cold-start visit, a live cited question, fallback, and rate-limit behavior before sharing the URL. If the provider permits, restrict trusted proxy headers to the ingress network. A shared peer address can make the per-peer limit apply to many visitors.
+
+The API permits the read-only research endpoints and the JSON assistant. The assistant caps the body at 4 KiB and each question at 500 characters, admits one request at a time, allows three per visible peer per minute, and shares a process budget of 12 per minute by default and 100 per rolling day. The existing verifier can issue multiple provider calls per accepted question. Limits reset when the process restarts. Configure a provider-side quota for an account-wide ceiling and edge throttling before sharing widely. CORS constrains browser access; direct clients are subject to server-side restrictions and quotas.
+
+### Free-tier feasibility
+
+[Vercel Hobby](https://vercel.com/docs/plans/hobby) is appropriate for eligible personal, noncommercial static hosting. [Render Free](https://render.com/docs/free) has idle suspension, ephemeral files, monthly usage limits and a wake-up that can take about a minute. The local container startup measures application startup after image acquisition. Host wake-up and network latency are separate. Review usage and spend controls before activation.
+
+[Neon](https://neon.com/pricing) offers a free PostgreSQL option with scale-to-zero for low usage. [Supabase Free](https://supabase.com/pricing) offers PostgreSQL and pauses projects after sustained inactivity. Both would add an external dependency and a credential. This demo has no accounts, uploads or durable writes and uses immutable artifacts, so neither is required. The separate full deployment retains PostgreSQL, model storage and the optional services.
+
+### Local verification and resource measurements
+
+The final Linux amd64 image on Docker Desktop occupied **256,972,103 bytes (245.1 MiB)** according to Docker image inspect. With a **512 MiB** memory cap and **0.1 CPU**, three starts from the local image reached HTTP health in **15.52, 14.93 and 14.98 seconds**. Docker reported **41.50 MiB** at idle and **51.71 MiB** after sequential market, forecast, PDF, backtest, scenario, workflow and assistant requests. The container cgroup recorded a **59.84 MiB** peak during that run. The live public question returned Groq verified synthesis with one linked citation.
+
+All twelve routes rendered in the local browser, including the labelled SHAP summary. Both frontend production builds and Ruff passed. The backend suite passed 54 tests. The observed footprint fits Render Free's advertised memory cap for this workload. Concurrent load, actual Render wake-up behavior and the hosted origin configuration remain unverified.
