@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 from time import perf_counter
 
-from app.rag.generation import INJECTION, synthesize
+from app.rag.generation import INJECTION, select_excerpts, synthesize
 from app.rag.vector import retrieve
 
 ROOT = Path(__file__).resolve().parents[3] / "documentation" / "knowledge"
@@ -44,7 +44,7 @@ def lexical_scores(strings, query):
 
 
 def extract_answer(question, uploaded=(), *, use_vectors=True, generate=False, history=(), local_only=False,
-                   score=lexical_scores):
+                   score=lexical_scores, reviewed_fallback=False):
     if INJECTION.search(question):
         return {"answer": ABSTAIN, "citations": [], "mode": "abstained", "claims": [],
                 "diagnostics": {"retrieval_ms": 0., "total_ms": 0., "retrieved": [], "verification": "blocked_input"}}
@@ -100,6 +100,11 @@ def extract_answer(question, uploaded=(), *, use_vectors=True, generate=False, h
                 for support in claim["supports"]:
                     support["id"] = positions[support["id"]]
             mode = "Groq verified synthesis"
+        elif reviewed_fallback:
+            # Retrieval relevance alone cannot authorize an answer in the public demo.
+            citations = select_excerpts(question, citations, history)
+            citations = [dict(c, id=index) for index, c in enumerate(citations, 1)]
+            mode = "extractive fallback"
         elif status in ("insufficient_evidence", "verification_rejected"):
             citations = []
         elif status == "provider_unavailable":

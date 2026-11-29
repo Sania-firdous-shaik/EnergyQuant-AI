@@ -41,3 +41,42 @@ def test_public_restrictions_and_quota(client, monkeypatch):
         assert client.post("/api/assistant", json={"objective": "What is residual load?"}).json()["citations"]
     response = client.post("/api/assistant", json={"objective": "What is residual load?"})
     assert response.status_code == 429 and response.headers["retry-after"] == "60"
+
+
+def test_rejected_prose_can_return_reviewed_public_excerpts(client, monkeypatch):
+    from app.rag import generation
+    from app.services import knowledge
+    from app.validation.rag_cases import WIND_DEMAND_QUESTION
+
+    monkeypatch.setenv("GROQ_API_KEY", "test-placeholder")
+    monkeypatch.setenv("GROQ_MODEL", "test-placeholder")
+    monkeypatch.setattr(knowledge, "synthesize", lambda *_: generation.Synthesis("verification_rejected"))
+
+    def review(_prompt, payload, schema):
+        assert schema is generation.ExtractSelection
+        if payload["question"] == WIND_DEMAND_QUESTION:
+            return schema(passage_ids=[next(c["id"] for c in payload["passages"] if
+                                            "Higher expected electricity demand" in c["text"])])
+        return schema(passage_ids=[])
+
+    monkeypatch.setattr(generation, "completion", review)
+    answer = client.post("/api/assistant", json={"objective": WIND_DEMAND_QUESTION}).json()
+    assert answer["mode"] == "extractive fallback"
+    assert answer["diagnostics"]["verification"] == "verification_rejected"
+    assert answer["claims"] == []
+    citation, = answer["citations"]
+    assert answer["answer"] == citation["excerpt"] + " [1]"
+    assert "5884/5840" in citation["source"]
+    unsupported = client.post("/api/assistant", json={
+        "objective": "Which specific generating unit set the German day-ahead clearing price on 24 March 2031?",
+    }).json()
+    assert unsupported["mode"] == "abstained" and not unsupported["citations"]
+
+
+def test_excerpt_selector_fails_closed(monkeypatch):
+    from app.rag import generation
+
+    citation = {"id": 1, "excerpt": "Public source text.", "private": False}
+    for value in (None, generation.ExtractSelection(passage_ids=[99])):
+        monkeypatch.setattr(generation, "completion", lambda *_: value)
+        assert not generation.select_excerpts("Question about the market", [citation])

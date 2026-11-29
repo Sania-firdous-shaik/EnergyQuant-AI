@@ -191,4 +191,5 @@ def demo_scores(strings, query):
 def ask(body: Question, dataset_id: str = "de-lu-historical"):
     check_dataset(dataset_id)
     history = (body.previous_question,) if body.previous_question else ()
-    return extract_answer(body.objective, history=history, generate=True, use_vectors=False, score=demo_scores)
+    return extract_answer(body.objective, history=history, generate=True, use_vectors=False, score=demo_scores,
+                          reviewed_fallback=bool(os.getenv("GROQ_API_KEY") and os.getenv("GROQ_MODEL")))
