@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+:root{font-family:"IBM Plex Sans",system-ui,sans-serif;color:#182a2e;background:#edf1ed;font-synthesis:none;--nav:#16262f;--dark:#203742;--paper:#f8faf6;--line:#d6dfd8;--muted:#52676a;--teal:#16746a}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.48}
+a{color:inherit}
+:focus-visible{outline:2px solid #1c8a80;outline-offset:3px}
+.shell{display:grid;grid-template-columns:234px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;background:var(--nav);color:#b9c8cb;display:flex;flex-direction:column;overflow:auto;z-index:3}
+.brand{display:flex;gap:11px;align-items:center;padding:24px 20px 25px;color:#eef4ee;text-decoration:none;font-size:19px;font-weight:600;letter-spacing:-.045em;line-height:1.05}
+.brand i{width:36px;height:36px;display:grid;place-items:center;background:#c0e3d3;color:#183a3e;border-radius:7px}
+.brand b{color:#9bd1bd;font-weight:500}
+.brand small{display:block;font-size:9px;letter-spacing:.19em;color:#a5b8ba;margin-top:6px;font-weight:600}
+.sidebar nav{display:flex;flex-direction:column;padding:0 10px 16px;gap:2px}
+.nav-group{padding:15px 10px 5px;color:#94aaad;font-size:10px;font-weight:600;letter-spacing:.145em}
+.sidebar nav a{display:flex;align-items:center;gap:10px;text-decoration:none;padding:9px 10px;font-size:14px;line-height:20px;border-radius:4px}
+.sidebar nav a svg{color:#a8bdc1}
+.sidebar nav a:hover{background:#203640;color:#eff7f1}
+.sidebar nav a.active{color:#eaf8f0;background:#29434c;box-shadow:inset 2px 0 #8dc9b5}
+.sidebar nav a.active svg{color:#a5ddc7}
+.sidebar-foot{margin-top:auto;border-top:1px solid #30434a;padding:18px 20px;font-size:13px;display:flex;align-items:center;gap:9px}
+.status-dot{width:7px;height:7px;background:#5caa93;border-radius:50%;display:inline-block;flex:none}
+.workspace{min-width:0}
+.topbar{height:62px;border-bottom:1px solid var(--line);background:#f4f7f2;display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:12px}
+.market-label{display:flex;align-items:center;gap:9px;font:500 13px "IBM Plex Mono",monospace}
+.market-label em{font:400 14px "IBM Plex Sans",sans-serif;color:var(--muted)}
+.dataset-label{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.dataset-label select{max-width:290px}
+.mobile-menu{display:none}
+main{padding:29px 30px 20px;max-width:1670px;margin:auto}
+.page-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 23px}
+h1,h2,h3,p{margin:0}
+h1{font-size:34px;line-height:1.12;letter-spacing:-.036em;font-weight:600}
+.page-heading p{margin-top:7px;color:var(--muted);font-size:15px}
+.coverage{white-space:nowrap;font:400 12px "IBM Plex Mono",monospace;color:var(--muted);padding-bottom:3px}
+.panel{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:6px;margin-bottom:15px}
+.panel-title{min-height:53px;display:flex;align-items:center;justify-content:space-between;padding:12px 17px;border-bottom:1px solid #e1e8e0;gap:10px}
+.panel-title h2{font-weight:600;letter-spacing:-.012em;font-size:16px}
+.panel-title span{font-size:12px;color:var(--muted);text-align:right}
+.overview-grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(235px,1fr);gap:15px}
+.market-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border:1px solid var(--line);border-radius:6px;margin-bottom:15px}
+.market-strip>div{padding:14px 16px;border-right:1px solid var(--line);min-width:0}
+.market-strip>div:last-child{border:0}
+.market-strip span,.market-strip time{display:block;color:var(--muted);font-size:13px}
+.market-strip strong{display:inline-block;margin:5px 6px 2px 0;font:500 clamp(19px,2.4vw,31px) "IBM Plex Mono",monospace;letter-spacing:-.055em}
+.market-strip small{color:var(--muted);font-size:12px}
+.market-strip time{font-size:11px;letter-spacing:.04em}
+.chart{height:300px;width:100%;margin:8px 0 4px}
+.range-switch{display:flex;justify-content:flex-end;gap:4px;padding:10px 15px 0}
+.range-switch button{padding:3px 9px;font-size:12px;background:transparent;border-color:transparent}
+.range-switch button.selected{background:#deede5;color:#175b55;border-color:#caddd3}
+.source-list article{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.source-list article:last-child{border-bottom:0}
+.source-list article b{font-size:14px;font-weight:600}
+.source-list span,.source-list time{color:var(--muted);font-size:13px}
+.source-list time{font:400 11px "IBM Plex Mono",monospace}
+footer{display:flex;justify-content:space-between;padding:13px 30px 23px;color:var(--muted);font-size:12px}
+.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}
+th,td{padding:9px 13px;white-space:nowrap;border-bottom:1px solid #e4ebe3}
+th{text-transform:capitalize;color:var(--muted);background:#eff4ef;font-weight:600}
+td{font-variant-numeric:tabular-nums}
+tbody tr:hover{background:#eff5ef}
+button,select,input,textarea{border:1px solid #c7d3cb;background:#fbfcf8;border-radius:4px;color:#20343a;padding:7px 10px;min-height:32px;font-size:14px}
+button:hover:enabled{border-color:#589085;background:#e1eee7}
+button.primary{background:#1b655e;border-color:#1b655e;color:#fff;font-weight:600}
+button.primary:hover:enabled{background:#164d48;color:white}
+textarea{min-height:80px;resize:vertical}
+.form,.toolbar{display:flex;flex-wrap:wrap;gap:12px;padding:15px;align-items:end}
+.form label{display:grid;gap:5px;font-size:14px;color:#334d50;text-transform:capitalize}
+.form .wide{width:100%}
+.form input[type=number]{width:115px}
+.toolbar label{display:flex;align-items:center;gap:7px;color:var(--muted)}
+.values{margin:0;padding:4px 15px 10px}
+.values div{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,1.4fr);gap:10px;padding:9px 0;border-bottom:1px solid #e2eae2;font-size:14px}
+.values dt{text-transform:capitalize;color:var(--muted)}
+.values dd{margin:0;overflow-wrap:anywhere}
+.values div:last-child{border-bottom:0}
+.empty,.error,.body-text{padding:16px;color:var(--muted);font-size:14px}
+.error{color:#882d25;background:#f7e9e4;border-left:3px solid #a64d44;margin:8px 0}
+.audit{padding:7px 15px 12px 34px;color:var(--muted);font-size:14px;list-style:revert}
+.audit li{margin:4px 0}
+.run-list{padding:0 15px}
+.run-list button{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:10px 2px;text-transform:capitalize}
+.run-list button:last-child{border-bottom:0}
+.run-list button span:last-child{color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;font:400 13px/1.65 "IBM Plex Mono",monospace}
+.answer{border-top:1px solid var(--line);padding:15px;font-size:14px}
+.answer h3{font-weight:600;margin-bottom:7px}
+.answer p{white-space:pre-wrap}
+.answer ul{padding-top:8px;color:#1b655e}
+.answer a{text-decoration:underline}
+@media(max-width:1000px){.shell{grid-template-columns:203px minmax(0,1fr)}main,.topbar{padding-inline:17px}.overview-grid{grid-template-columns:minmax(0,1fr) minmax(195px,.65fr)}}
+@media(max-width:760px){.shell{display:block}.sidebar{display:none;position:fixed;width:230px;top:50px;height:calc(100dvh - 50px);box-shadow:4px 0 18px #17262f22}.sidebar.open{display:flex}.topbar{height:50px}.mobile-menu{display:inline-block}.market-label em,.dataset-label{font-size:0}.dataset-label select{max-width:165px}.page-heading{align-items:flex-start;flex-direction:column}.overview-grid{grid-template-columns:1fr;gap:0}.market-strip{grid-template-columns:1fr 1fr}.market-strip>div:nth-child(2){border-right:0}.market-strip>div:nth-child(-n+2){border-bottom:1px solid var(--line)}h1{font-size:29px}main{padding-top:19px}.chart{height:240px}}
+.form label.check{display:flex;align-items:center;text-transform:none}
+.form label.check input{min-height:0;accent-color:var(--teal)}

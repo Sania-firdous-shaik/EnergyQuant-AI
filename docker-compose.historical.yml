@@ -1,0 +1,16 @@
+# Use with docker-compose.yml after reproducing both upstream extracts locally.
+services:
+  backend:
+    volumes:
+      - type: bind
+        source: ./datasets/sample/history.csv
+        target: /service/datasets/sample/history.csv
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./datasets/benchmark/opsd-de-lu.csv
+        target: /service/datasets/benchmark/opsd-de-lu.csv
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,15 @@
+# AI evaluation
+
+Run the automated tests under `backend/tests` to reproduce the current checks. The suite includes correct and altered numeric claims, unknown evidence IDs, citation presence, unanswerable and adversarial retrieval questions, invalid structured model output, approval routing and a historical analysis-to-report workflow.
+
+Reference-based consistency is a deterministic check over typed fields. The application reports validation results for individual workflows. Market Assistant runs fixed retrieval regression cases. The offline assistant returns ranked excerpts and their source links. The recorded generative evaluation below measures retrieval and generation under the configured Groq and Qdrant setup.
+
+## Generative evaluation
+
+The frozen suite in `backend/app/validation/rag_cases.py` covers 32 answerable and 10 unanswerable questions. Answerable items specify a supporting source and section, plus core concepts to look for. Unanswerable items include specific unavailable market observations, unrelated questions and an instruction-override prompt.
+
+Run `.venv/bin/python scripts/evaluate_rag.py --output /tmp/rag-results.json` against the local stack with Groq and Qdrant configured. The script paces requests and records HTTP response latency excluding client pacing, server retrieval latency, citation, claim and evidence-span data, and any fallback mode. The in-app evaluation remains a retrieval-only check and does not call Groq.
+
+Recall@4 is the fraction of answerable questions with their labelled source section in the retrieved shortlist before generation. Citation accuracy checks whether every printed marker resolves to a returned source URL. Gold source citation rate checks whether the answer cites the independently labelled source section. Concept coverage checks the expected content using predeclared keyword alternatives. Exact-support groundedness counts emitted synthesized claims whose quote spans exist in the cited excerpts. That check is deterministic and narrower than semantic entailment. In production a separate Groq review checks semantic entailment and whether the surviving claims answer the full question. This reviewer uses the same configured model as the drafter, so its judgments can share model errors.
+
+Signed-in follow-ups read scoped dataset history. Guests can carry the prior question in the browser session. Earlier messages provide context only. Private document excerpts are never sent to Groq or Qdrant, and follow-up context from a private response stays in local lexical retrieval.

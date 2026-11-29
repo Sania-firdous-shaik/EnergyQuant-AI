@@ -1,0 +1,404 @@
+{
+  "coverage": {
+    "rows": 15336,
+    "missing_intervals": 0,
+    "duplicates": 0,
+    "cadence_minutes": 60,
+    "start": "2018-10-01T00:00:00+00:00",
+    "latest": "2020-06-30T23:00:00+00:00",
+    "missing_percent": {
+      "price": 0.02608242044861763,
+      "demand": 0.13041210224308816,
+      "wind": 0.0,
+      "solar": 0.03260302556077204,
+      "demand_forecast": 5.790297339593114
+    },
+    "anomalies": {
+      "price": 80,
+      "demand": 0,
+      "wind": 0,
+      "solar": 161,
+      "demand_forecast": 0
+    },
+    "audit": [
+      "Normalized offsets to UTC",
+      "Removed exact duplicates",
+      "Exposed gaps without imputation",
+      "Flagged extreme values without deletion"
+    ]
+  },
+  "experiments": {
+    "price": {
+      "recommended": "ridge",
+      "test_start": "2020-02-25T09:00:00+00:00",
+      "test_end": "2020-06-30T23:00:00+00:00",
+      "holdout_rows": 3005,
+      "selection_rule": "Lowest calibration MAE; holdout metrics are reported after model selection.",
+      "models": [
+        {
+          "model": "seasonal_naive",
+          "calibration_mae": 10.909660326086957,
+          "mae": 8.794582362728784,
+          "rmse": 14.182590607481917,
+          "wape": 0.38447030754458955,
+          "smape": 0.4947131196648928,
+          "r2": 0.033747548598194066,
+          "directional_accuracy": 0.8089850249584026,
+          "mase": 0.7690884963157274,
+          "interval_coverage": 0.9247920133111481
+        },
+        {
+          "model": "persistence",
+          "calibration_mae": 16.93975883152174,
+          "mae": 13.313773710482529,
+          "rmse": 19.604189136860782,
+          "wape": 0.5820345369373563,
+          "smape": 0.6531510701924318,
+          "r2": -0.8461936072699969,
+          "directional_accuracy": 0.0009983361064891847,
+          "mase": 1.1642929454703255,
+          "interval_coverage": 0.9490848585690516
+        },
+        {
+          "model": "moving_average",
+          "calibration_mae": 14.282802026721015,
+          "mae": 13.34839572933999,
+          "rmse": 18.499739998285374,
+          "wape": 0.5835480980922731,
+          "smape": 0.6665715631911434,
+          "r2": -0.6440337339536781,
+          "directional_accuracy": 0.5374376039933444,
+          "mase": 1.167320649950682,
+          "interval_coverage": 0.9128119800332779
+        },
+        {
+          "model": "ridge",
+          "calibration_mae": 9.47153749742122,
+          "mae": 9.239192781921922,
+          "rmse": 13.685773831285,
+          "wape": 0.4039072174004972,
+          "smape": 0.4552353287266415,
+          "r2": 0.10025758856076583,
+          "directional_accuracy": 0.7407653910149751,
+          "mase": 0.8079697921681273,
+          "interval_coverage": 0.935440931780366
+        },
+        {
+          "model": "ensemble",
+          "calibration_mae": 9.578822052455893,
+          "mae": 7.9183248632471654,
+          "rmse": 12.465100784992712,
+          "wape": 0.346163202508914,
+          "smape": 0.4171788537963838,
+          "r2": 0.25360097450337715,
+          "directional_accuracy": 0.7820299500831946,
+          "mase": 0.6924595519422286,
+          "interval_coverage": 0.9427620632279534
+        },
+        {
+          "model": "xgboost",
+          "calibration_mae": 12.1795999086138,
+          "mae": 11.876653695541691,
+          "rmse": 15.978139688525216,
+          "wape": 0.51920836153369,
+          "smape": 0.5340356577167447,
+          "r2": -0.22639932395690332,
+          "directional_accuracy": 0.7114808652246256,
+          "mase": 1.0386164294369775,
+          "interval_coverage": 0.9357737104825291
+        },
+        {
+          "model": "lightgbm",
+          "calibration_mae": 10.945838177071979,
+          "mae": 10.491826297971038,
+          "rmse": 14.547679359616788,
+          "wape": 0.45866824791822525,
+          "smape": 0.48156303002679185,
+          "r2": -0.016639350884218196,
+          "directional_accuracy": 0.7374376039933445,
+          "mase": 0.9175129162823209,
+          "interval_coverage": 0.9430948419301165
+        }
+      ]
+    },
+    "demand": {
+      "recommended": "lightgbm",
+      "test_start": "2020-02-27T17:00:00+00:00",
+      "test_end": "2020-06-30T23:00:00+00:00",
+      "holdout_rows": 2983,
+      "selection_rule": "Lowest calibration MAE; holdout metrics are reported after model selection.",
+      "models": [
+        {
+          "model": "seasonal_naive",
+          "calibration_mae": 2926.898699520876,
+          "mae": 2728.2108615487764,
+          "rmse": 4348.826429175601,
+          "wape": 0.05293699126241563,
+          "smape": 0.054192542181529024,
+          "r2": 0.7705218790595472,
+          "directional_accuracy": 0.942004693261817,
+          "mase": 1.0459178491597052,
+          "interval_coverage": 0.922561180020114
+        },
+        {
+          "model": "persistence",
+          "calibration_mae": 13969.5848733744,
+          "mae": 12555.777070063694,
+          "rmse": 14734.388600701195,
+          "wape": 0.24362671904087244,
+          "smape": 0.24457548171894838,
+          "r2": -1.6342766085310783,
+          "directional_accuracy": 0.0,
+          "mase": 4.81352505876129,
+          "interval_coverage": 0.9580958766342608
+        },
+        {
+          "model": "moving_average",
+          "calibration_mae": 10043.687984827744,
+          "mae": 9066.793817745,
+          "rmse": 10720.350518190948,
+          "wape": 0.175928038361235,
+          "smape": 0.1780262375455583,
+          "r2": -0.39448904636577886,
+          "directional_accuracy": 0.8206503519946363,
+          "mase": 3.4759488800095513,
+          "interval_coverage": 0.957425410660409
+        },
+        {
+          "model": "ridge",
+          "calibration_mae": 2496.8360410576543,
+          "mae": 2581.0444860272287,
+          "rmse": 3328.2905836498558,
+          "wape": 0.050081440305960984,
+          "smape": 0.05125271894416701,
+          "r2": 0.8655875154671386,
+          "directional_accuracy": 0.9513912168957426,
+          "mase": 0.989498478823079,
+          "interval_coverage": 0.8618840093865237
+        },
+        {
+          "model": "ensemble",
+          "calibration_mae": 2527.2128760364963,
+          "mae": 2325.0531692453133,
+          "rmse": 3395.7436999426423,
+          "wape": 0.04511429854623441,
+          "smape": 0.045678686143890423,
+          "r2": 0.8600841408815416,
+          "directional_accuracy": 0.9527321488434461,
+          "mase": 0.8913587451149207,
+          "interval_coverage": 0.911163258464633
+        },
+        {
+          "model": "xgboost",
+          "calibration_mae": 2238.3930553773102,
+          "mae": 2680.0384221526147,
+          "rmse": 3413.54955909969,
+          "wape": 0.0520022746540534,
+          "smape": 0.05243304442312588,
+          "r2": 0.8586129734276222,
+          "directional_accuracy": 0.9497150519611129,
+          "mase": 1.0274499165991673,
+          "interval_coverage": 0.9057995306738184
+        },
+        {
+          "model": "lightgbm",
+          "calibration_mae": 2133.801833091021,
+          "mae": 2486.0383412935616,
+          "rmse": 3242.9470463316616,
+          "wape": 0.04823798329003707,
+          "smape": 0.04861765609941908,
+          "r2": 0.8723923089315939,
+          "directional_accuracy": 0.9520616828695944,
+          "mase": 0.9530758459696996,
+          "interval_coverage": 0.9047938317130405
+        }
+      ]
+    },
+    "wind": {
+      "recommended": "ridge",
+      "test_start": "2020-02-26T06:00:00+00:00",
+      "test_end": "2020-06-30T23:00:00+00:00",
+      "holdout_rows": 3018,
+      "selection_rule": "Lowest calibration MAE; holdout metrics are reported after model selection.",
+      "models": [
+        {
+          "model": "seasonal_naive",
+          "calibration_mae": 12072.162609871535,
+          "mae": 9038.962889330682,
+          "rmse": 11884.303664377809,
+          "wape": 0.6981106610060847,
+          "smape": 0.727742182025906,
+          "r2": -0.6792358181202443,
+          "directional_accuracy": 0.6845593108018555,
+          "mase": 0.9291397618409446,
+          "interval_coverage": 0.9396951623591783
+        },
+        {
+          "model": "persistence",
+          "calibration_mae": 11881.699121027721,
+          "mae": 9278.359509609012,
+          "rmse": 11900.478688421956,
+          "wape": 0.716600097777907,
+          "smape": 0.7666709549599019,
+          "r2": -0.6838099462443281,
+          "directional_accuracy": 0.0,
+          "mase": 0.953747996377839,
+          "interval_coverage": 0.9453280318091452
+        },
+        {
+          "model": "moving_average",
+          "calibration_mae": 11612.390917286453,
+          "mae": 9285.75842169207,
+          "rmse": 11626.467206647394,
+          "wape": 0.7171715415893564,
+          "smape": 0.758216529848626,
+          "r2": -0.6071623527825172,
+          "directional_accuracy": 0.5927766732935719,
+          "mase": 0.9545085508236205,
+          "interval_coverage": 0.9555997349237906
+        },
+        {
+          "model": "ridge",
+          "calibration_mae": 9850.63322734828,
+          "mae": 7307.838146397028,
+          "rmse": 9091.795067074392,
+          "wape": 0.564409853361449,
+          "smape": 0.6097679503749271,
+          "r2": 0.01720376367701526,
+          "directional_accuracy": 0.73558648111332,
+          "mase": 0.7511927062926896,
+          "interval_coverage": 0.9340622929092114
+        },
+        {
+          "model": "ensemble",
+          "calibration_mae": 10089.197993079279,
+          "mae": 7436.6510767083,
+          "rmse": 9423.55055445702,
+          "wape": 0.5743585256844518,
+          "smape": 0.6130583682964037,
+          "r2": -0.05582839657754879,
+          "directional_accuracy": 0.7239893969516236,
+          "mase": 0.7644337403423728,
+          "interval_coverage": 0.9357190192180251
+        },
+        {
+          "model": "xgboost",
+          "calibration_mae": 10410.607530265019,
+          "mae": 7640.668325819821,
+          "rmse": 9923.051027676494,
+          "wape": 0.5901154901036776,
+          "smape": 0.6063208653616456,
+          "r2": -0.1707243678307273,
+          "directional_accuracy": 0.7130550033134526,
+          "mase": 0.7854052323787738,
+          "interval_coverage": 0.9314115308151093
+        },
+        {
+          "model": "lightgbm",
+          "calibration_mae": 9922.910015804842,
+          "mae": 7078.603531037795,
+          "rmse": 8980.244073919277,
+          "wape": 0.5467052637073853,
+          "smape": 0.5835931908294325,
+          "r2": 0.04117248182192512,
+          "directional_accuracy": 0.7531477799867462,
+          "mase": 0.7276290520849722,
+          "interval_coverage": 0.9502982107355865
+        }
+      ]
+    },
+    "solar": {
+      "recommended": "lightgbm",
+      "test_start": "2020-02-26T07:00:00+00:00",
+      "test_end": "2020-06-30T23:00:00+00:00",
+      "holdout_rows": 3017,
+      "selection_rule": "Lowest calibration MAE; holdout metrics are reported after model selection.",
+      "models": [
+        {
+          "model": "seasonal_naive",
+          "calibration_mae": 862.7463645586744,
+          "mae": 2643.9280742459396,
+          "rmse": 4850.336997097828,
+          "wape": 0.35298862273594217,
+          "smape": 0.32911595577436575,
+          "r2": 0.7330058331469944,
+          "directional_accuracy": 0.9784554192906861,
+          "mase": 1.5564855849493984,
+          "interval_coverage": 0.7129598939343719
+        },
+        {
+          "model": "persistence",
+          "calibration_mae": 3389.261075414271,
+          "mae": 14326.932714617169,
+          "rmse": 16808.90464617025,
+          "wape": 1.9127767870181478,
+          "smape": 1.8384358901856261,
+          "r2": -2.2065408143095686,
+          "directional_accuracy": 0.0019887305270135896,
+          "mase": 8.434293074784776,
+          "interval_coverage": 0.3029499502817368
+        },
+        {
+          "model": "moving_average",
+          "calibration_mae": 2308.1371181377526,
+          "mae": 7916.852157220197,
+          "rmse": 9395.268939611979,
+          "wape": 1.0569723006471161,
+          "smape": 1.325338523811848,
+          "r2": -0.0017892746440468787,
+          "directional_accuracy": 0.8965860125952934,
+          "mase": 4.660666218918686,
+          "interval_coverage": 0.23201856148491878
+        },
+        {
+          "model": "ridge",
+          "calibration_mae": 1476.9072887294358,
+          "mae": 2803.1969170106076,
+          "rmse": 4380.724791761693,
+          "wape": 0.37425247253574495,
+          "smape": 1.0810896030565051,
+          "r2": 0.7822040065546454,
+          "directional_accuracy": 0.9681803115677826,
+          "mase": 1.6502474615713563,
+          "interval_coverage": 0.703016241299304
+        },
+        {
+          "model": "ensemble",
+          "calibration_mae": 1143.5933787065471,
+          "mae": 2652.0963075226355,
+          "rmse": 4538.403210719235,
+          "wape": 0.3540791567193029,
+          "smape": 1.0493229436886566,
+          "r2": 0.7662432821560753,
+          "directional_accuracy": 0.9821014252568777,
+          "mase": 1.5612942397208815,
+          "interval_coverage": 0.7066622472654955
+        },
+        {
+          "model": "xgboost",
+          "calibration_mae": 896.4789954812131,
+          "mae": 2516.824446204841,
+          "rmse": 4344.591379542306,
+          "wape": 0.3360191238134857,
+          "smape": 1.0497164005673365,
+          "r2": 0.7857820704672882,
+          "directional_accuracy": 0.9787868743785217,
+          "mase": 1.4816594326165051,
+          "interval_coverage": 0.720251905866755
+        },
+        {
+          "model": "lightgbm",
+          "calibration_mae": 791.8472023161593,
+          "mae": 2193.490681304413,
+          "rmse": 3837.924962056738,
+          "wape": 0.29285110367406486,
+          "smape": 0.996002151941206,
+          "r2": 0.8328328633185914,
+          "directional_accuracy": 0.9837587006960556,
+          "mase": 1.2913122181452994,
+          "interval_coverage": 0.720251905866755
+        }
+      ]
+    }
+  }
+}

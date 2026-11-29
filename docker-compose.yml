@@ -1,0 +1,104 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: energyquant
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-energyquant-local}
+      POSTGRES_DB: energyquant
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U energyquant"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    profiles: ["infra"]
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  qdrant:
+    profiles: ["infra"]
+    image: qdrant/qdrant:v1.13.6
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+    volumes:
+      - qdrantdata:/qdrant/storage
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -ec 'exec 3<>/dev/tcp/127.0.0.1/6333;
+          printf "GET /healthz HTTP/1.0\r\n\r\n" >&3;
+          read -r status <&3; [[ "$$status" == *" 200 "* ]]'
+      interval: 10s
+      timeout: 5s
+      retries: 8
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        INSTALL_R: ${INSTALL_R:-false}
+        INSTALL_VECTOR: ${INSTALL_VECTOR:-false}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgresql+psycopg://energyquant:energyquant-local@postgres:5432/energyquant}
+      JWT_SECRET: ${JWT_SECRET:-}
+      APP_ENV: ${APP_ENV:-development}
+      CORS_ORIGINS: ${CORS_ORIGINS-http://localhost:5173}
+      ENTSOE_API_KEY: ${ENTSOE_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      QDRANT_URL: ${COMPOSE_QDRANT_URL:-}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      FASTEMBED_CACHE_PATH: /model-runs/embeddings
+      MODEL_DIRECTORY: /model-runs
+      ANALYSIS_WORKERS: ${ANALYSIS_WORKERS:-2}
+      ANALYSIS_LEASE_SECONDS: ${ANALYSIS_LEASE_SECONDS:-240}
+      RAG_TOP_K: ${RAG_TOP_K:-4}
+      RAG_VECTOR_LIMIT: ${RAG_VECTOR_LIMIT:-12}
+      RAG_VECTOR_THRESHOLD: ${RAG_VECTOR_THRESHOLD:-0.65}
+      RAG_STRONG_SEMANTIC_THRESHOLD: ${RAG_STRONG_SEMANTIC_THRESHOLD:-0.76}
+      RAG_LEXICAL_THRESHOLD: ${RAG_LEXICAL_THRESHOLD:-0.16}
+      RAG_MAX_TOKENS: ${RAG_MAX_TOKENS:-1024}
+    volumes:
+      - models:/model-runs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  pgdata:
+  models:
+  redisdata:
+  qdrantdata:

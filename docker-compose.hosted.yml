@@ -1,0 +1,18 @@
+# Controlled single-VM demo. Terminate TLS and require access at the host reverse proxy.
+services:
+  postgres:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the host secret environment}
+  backend:
+    ports: !reset []
+    environment:
+      APP_ENV: production
+      CORS_ORIGINS: ${CORS_ORIGINS-}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in the host secret environment}
+      DATABASE_URL: ${COMPOSE_DATABASE_URL:?set COMPOSE_DATABASE_URL in the host secret environment}
+      ANALYSIS_WORKERS: ${ANALYSIS_WORKERS:-1}
+      OPENBLAS_NUM_THREADS: '1'
+  frontend:
+    # The base definition binds this service to loopback only.
+    restart: unless-stopped
