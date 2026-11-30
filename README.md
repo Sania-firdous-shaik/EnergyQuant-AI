@@ -1,103 +1,154 @@
 # EnergyQuant AI
 
-EnergyQuant AI is a research workspace for the Germany–Luxembourg electricity market. It brings together data quality checks, time-series forecasting, explainable ML, simulated trading and risk, a source-cited market assistant, and reproducible reports.
+### Intelligent Energy Markets. Data-Driven Decisions.
 
-## What you can do
+**AI-Powered Energy Market Intelligence, Forecasting & Quantitative Research Platform**
 
-- Explore hourly prices, demand, wind, solar and residual load in the market workspace. Review gaps, coverage and provenance before training.
-- Compare seasonal naive, persistence, Ridge, XGBoost, LightGBM and ensembles. Tune models on rolling origins and inspect SHAP or linear contributions, prediction interval coverage and error slices.
-- Simulate trading strategies and stress scenarios with explicit costs and exposure limits. Inspect backtest equity and risk estimates.
-- Ask public market questions and inspect linked evidence. With Groq configured, the assistant can synthesize verified claims, fall back to excerpts or abstain. Signed-in users can save private datasets, references, conversations and reports.
-- Run a research workflow that validates calculated claims and exports Markdown or PDF. Optional R diagnostics supplement the Python analyses.
+EnergyQuant AI brings electricity market data, time-series forecasts, explainable models, hypothetical trading simulations, and source-grounded AI research into one workspace. It focuses on European electricity markets, with a Germany–Luxembourg benchmark and a reproducible path from market observations to analytical reports.
 
-## Workspace preview
+[![Python](https://img.shields.io/badge/Python-analytics-23435F)](https://www.python.org/)
+[![React and TypeScript](https://img.shields.io/badge/React%20%2B%20TypeScript-workspace-23435F)](https://react.dev/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-services-23435F)](https://fastapi.tiangolo.com/)
+[![MIT](https://img.shields.io/badge/License-MIT-176B63)](LICENSE)
 
-![Market overview with synthetic demo observations](documentation/demo-overview.jpg)
+**[Live Demo](https://energy-quant-ai.vercel.app/) · [GitHub](https://github.com/Sania-firdous-shaik/EnergyQuant-AI) · [LinkedIn](https://www.linkedin.com/in/sania-firdous-shaik-)**
 
-[Forecasting Lab screenshot](documentation/demo-forecast.jpg) · [Market Assistant screenshot](documentation/demo-assistant.jpg)
+![EnergyQuant AI Overview showing synthetic day-ahead prices, load and renewable generation](documentation/demo-overview.jpg)
+
+*Overview in the published application, using synthetic demo observations.*
+
+[Platform](#platform) · [Forecasting and explainability](#forecasting-and-explainability) · [Trading research and risk](#trading-research-and-risk) · [AI research](#ai-research) · [Architecture](#architecture) · [Research results](#research-results) · [Technology](#technology) · [Live demo and engineering](#live-demo-and-engineering) · [Applications and vision](#applications-and-vision) · [Author and license](#author-and-license)
+
+## Platform
+
+Electricity prices respond to changing demand, intermittent renewable output, and constraints on supply and cross-border exchange. Forecast uncertainty translates into financial exposure. Analysts also have to reconcile information from multiple sources before they can test a hypothesis and communicate the result. A dashboard shows what changed. Research also needs to test what could have been known at the time, how a model compares with a baseline, and how a hypothetical decision behaves after costs.
+
+EnergyQuant AI connects those steps in a research and decision-support workspace. Users can inspect data quality, compare models, explain predictions, evaluate hypothetical strategies, stress exposures, and produce reports alongside cited market research.
+
+| Application modules | Historical benchmark | Forecasting targets | Assistant evaluation |
+| ---: | ---: | ---: | ---: |
+| **12** | **15,336** UTC delivery hours | **4** | **42** questions |
+
+| Module | Capability |
+| --- | --- |
+| Overview | Review market indicators, recent analyses and data quality in one view. |
+| Market Intelligence | Explore day-ahead prices, demand and renewable generation over time. |
+| Data Explorer | Inspect observations, provenance and missing data, and manage datasets in the full workspace. |
+| Forecasting Lab | Compare statistical and machine-learning forecasts and review model explanations. |
+| Trading Research | Explore strategy hypotheses and simulation assumptions. |
+| Backtesting | Evaluate hypothetical decisions on historical forecast results. |
+| Risk Analytics | Inspect drawdown, exposure and tail-risk estimates from completed backtests. |
+| Scenario Lab | Apply synthetic market shocks and explore sensitivity. |
+| Agent Workspace | Run a multi-stage research workflow with traceable results. |
+| Market Assistant | Ask electricity market questions and inspect supporting source citations. |
+| Reports | Reopen completed analyses and export results. |
+| Settings | Review integration status and manage account access in the full workspace. |
+
+## Forecasting and explainability
+
+Models forecast **day-ahead electricity prices, electricity demand, wind generation and solar generation**. The research workflow combines exploratory analysis, lagged and calendar features, optional R diagnostics, chronological validation, rolling-origin tuning and prediction intervals. The model set includes persistence, seasonal naive, Ridge, XGBoost, LightGBM and ensembles.
+
+A weekly reference can be difficult to beat in markets with recurring delivery patterns. Comparing candidates on the same eligible timestamps makes it easier to tell whether added complexity improves the result. The workbench shows forecast errors, global feature importance and local prediction contributions. SHAP and linear explanations describe how the fitted model uses inputs. They do not establish causal effects.
+
+![Forecasting Lab showing a completed XGBoost run and holdout metrics on synthetic data](documentation/demo-forecast.jpg)
+
+*Forecasting Lab in the full workspace. The hosted demo lets visitors explore saved results.*
+
+## Trading research and risk
+
+Evaluate hypothetical hourly spreads with explicit transaction costs, slippage, sizing and exposure limits. Review P&L, Sharpe and Sortino ratios, maximum drawdown, historical Value at Risk and expected shortfall where the sample supports them. Scenario analysis provides a way to examine sensitivity to demand spikes, renewable shortfalls and other simulated conditions.
+
+This workflow makes assumptions visible before a strategy is compared. Historical fills, market impact and commercial profitability are outside the scope of the simulations. [Backtesting methodology](documentation/BACKTESTING_METHODOLOGY.md) · [Risk methodology](documentation/RISK_METHODOLOGY.md)
+
+## AI research
+
+**Market Assistant** retrieves public market evidence and uses Groq to draft source-grounded responses when configured. The full workspace optionally combines lexical and Qdrant semantic retrieval. The lightweight demo uses lexical retrieval and supports verified synthesis, cited excerpts and abstention. Answers link back to source material.
+
+**Agent Workspace** uses LangGraph to coordinate analysis, forecasting, hypothetical backtesting, risk assessment and reporting. Structured checks compare numerical report claims with results produced by the analytical tools.
+
+![Market Assistant returning a cited public source on residual load](documentation/demo-assistant.jpg)
+
+*Market Assistant showing a cited extract from public evidence. The private-document controls shown belong to the full workspace.*
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  UI[React · TypeScript · ECharts] --> API[FastAPI]
-  API --> DB[(PostgreSQL · SQLite for local development)]
-  DB --> Worker[Analysis dispatcher · job leases]
-  Worker --> Models[scikit-learn · XGBoost · LightGBM · SHAP]
-  Worker --> R[Optional R diagnostics]
-  Worker --> Files[(Model artifacts)]
-  API --> RAG[Scoped retrieval and claim verification]
-  RAG --> Corpus[Public corpus and account-scoped references]
-  RAG --> Vector[Optional Qdrant · public embeddings]
-  RAG --> Groq[Optional Groq · public evidence]
-```
-
-## Run from a fresh checkout
-
-Prerequisites are Git and Docker Compose v2. Run from the repository root after cloning.
-
-```sh
-cp .env.example .env
-# Set JWT_SECRET in .env to the output of: openssl rand -hex 32
-# Optional integrations can stay unset.
-docker compose up --build
-```
-
-Open `http://127.0.0.1:8080`. Start in Data Explorer, run a forecast from Forecasting Lab, and use its completed result in Backtesting and Risk. Scenario Lab and Agent Workspace run independent jobs. The Market Assistant includes an offline retrieval path. The included synthetic demo uses a fixed seed and runs without provider keys.
-
-For local Python development install Python 3.12, Node 22 and the native OpenMP runtime (`brew install libomp` on macOS or `sudo apt-get install libgomp1` on Debian/Ubuntu). From two shells at the repository root run:
-
-```sh
-python3.12 -m venv .venv
-.venv/bin/pip install -r backend/requirements-dev.txt
-(cd backend && ../.venv/bin/uvicorn app.main:app --reload)
-```
-
-```sh
-cd frontend
-npm ci
-npm run dev
-```
-
-Open `http://localhost:5173`. The host backend defaults to local SQLite and Vite proxies `/api` to port 8000. For the existing PostgreSQL workflow, optional integrations and hosting configuration, see [Deployment](documentation/DEPLOYMENT.md).
-
-Run local verification from the repository root after installing dependencies:
-
-```sh
-.venv/bin/python -m pip check
-.venv/bin/ruff check backend scripts
-(cd backend && ../.venv/bin/pytest -q)
-(cd frontend && npm run typecheck && npm run build && npm audit)
-.venv/bin/python scripts/run_demo.py --url http://127.0.0.1:8080
+    A["Market data sources"] --> B["Data engineering"]
+    B --> C["Forecasting and statistical analysis"]
+    C --> D["Quantitative research and risk"]
+    D --> E["AI research intelligence"]
+    E --> F["Interactive dashboard and reports"]
 ```
 
 ## Research results
 
-The 15,336-hour OPSD DE–LU archive spans October 2018 through June 2020. The table reports a previous exploratory run on a previously inspected holdout. Model selection used validation MAE and rolling origins with a 36-hour lead and 24-hour observation delay.
+### Historical forecasting
 
-| Target | Validation-selected model | Holdout MAE | Seasonal naive MAE | 90% interval coverage |
-| --- | --- | ---: | ---: | ---: |
-| Price (EUR/MWh) | LightGBM | 12.30 | 8.79 | 95.14% |
-| Demand (MW) | Ensemble | 2,091.82 | 2,728.34 | 93.76% |
-| Wind (MW) | XGBoost | 6,997.01 | 9,043.60 | 95.59% |
-| Solar (MW) | Ensemble | 2,225.00 | 2,642.33 | 72.36% |
+The benchmark uses **15,336 hourly delivery slots** from the Open Power System Data DE–LU archive, covering October 2018 through June 2020. The data can be reproduced from the documented source. The table is an **exploratory comparison on a previously inspected holdout**. Candidates were chosen using pre-holdout validation MAE, with rolling origins, a 36-hour forecast lead and a 24-hour observation delay. Within each target, the model and baseline were evaluated on the same eligible deliveries.
 
-Seasonal naive had lower price MAE. Solar intervals covered fewer deliveries than their nominal 90% target. Historical publication vintages were unavailable, so the protocol uses a conservative observation delay. SHAP describes model associations. Trading metrics are from simulation. The [model evaluation](documentation/MODEL_EVALUATION.md) includes periods, configs, error slices and full measured results.
+| Target | Validation selection | Holdout deliveries | Selected MAE | Seasonal-naive MAE | Selected 90% interval coverage |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Price (EUR/MWh) | LightGBM | 3,005 | 12.30 | **8.79** | 95.14% |
+| Demand (MW) | Ensemble | 2,982 | **2,091.82** | 2,728.34 | 93.76% |
+| Wind (MW) | XGBoost | 3,018 | **6,997.01** | 9,043.60 | 95.59% |
+| Solar (MW) | Ensemble | 3,017 | **2,225.00** | 2,642.33 | 72.36% |
 
-The recorded Market Assistant evaluation covered 32 answerable and 10 unanswerable prompts. It measured 100% Recall@4, 100% citation resolution, and 30/32 answerable prompts with the expected source and concepts in the response. All 10 unanswerable prompts triggered abstention. A manual review supported all 22 published claim and evidence pairs from the synthesized answers. Mean latency was 1.99 seconds and p95 was 5.20 seconds under the measured local configuration. Citation resolution and exact quote matching cover specific checks. The evaluation set is small and the drafting and semantic review steps share a provider model. See the [evaluation protocol and raw results](documentation/AI_EVALUATION.md).
+Seasonal naive led on price MAE. The selected solar model had lower MAE but substantially undercovered its nominal 90% interval. Historical publication vintages were unavailable. These exploratory results describe the archived sample and do not establish prospective performance. [Model evaluation](documentation/MODEL_EVALUATION.md) · [Benchmark reproduction](datasets/benchmark/README.md)
 
-## Data and reproducibility
+### Market Assistant evaluation
 
-The historical extracts were derived from Open Power System Data from primary ENTSO-E data. The early research sample also uses Open-Meteo reanalysis. Use the [benchmark](datasets/benchmark/README.md) and [sample](datasets/sample/README.md) reproduction instructions to restore local copies. See [data licenses and attribution](documentation/DATA_LICENSES.md) before redistribution. ENTSO-E live credential approval is pending. The archive, synthetic demo and offline assistant are independent of the live connector.
+This is the documented **local lightweight-demo evaluation with Groq**, using 32 answerable and 10 unsupported prompts. It is separate from both the forecasting benchmark and the full-workspace hybrid retrieval evaluation.
 
-See [research notebooks](notebooks/README.md), the [data dictionary](documentation/DATA_DICTIONARY.md) and [development status](DEVELOPMENT_STATUS.md) for the evaluation boundaries and current verification status.
+| Check | Observed result |
+| --- | ---: |
+| Expected source and concepts on answerable prompts | 28/32 |
+| Expected source retrieved in the top four | 30/32 |
+| Unsupported questions correctly abstained | 10/10 |
+| Emitted citation markers mapped to returned sources | 100% |
+| Synthesized claims linked to exact support spans | 32/32 |
 
-## License
+Citation linkage and exact support spans measure specific properties. The test uses a small, fixed question set, and two source hosts restricted direct access for the link checker. [Evaluation protocol and limitations](documentation/AI_EVALUATION.md)
 
-The original project source code is available under the [MIT License](LICENSE).
-Third-party datasets and dependencies are governed by their respective terms.
-See [dataset licensing and attribution](documentation/DATA_LICENSES.md).
+## Technology
 
-## Recruiter demo deployment
+| Layer | Technologies |
+| --- | --- |
+| Programming and statistics | Python, R, TypeScript, SQL |
+| Frontend | React, Vite, Tailwind CSS, Apache ECharts |
+| Backend | FastAPI, REST APIs |
+| Machine learning and explainability | scikit-learn, XGBoost, LightGBM, SHAP |
+| Generative AI and workflows | Groq, retrieval-augmented generation, LangGraph |
+| Storage and optional vector search | PostgreSQL, SQLite for local development, Qdrant |
+| Delivery and engineering | Docker Compose, Vercel, Render, GitHub Actions, pytest, Ruff |
 
-The separate [public demo configuration](documentation/DEPLOYMENT.md#read-only-recruiter-demo) serves all twelve pages with synthetic data and labelled, precomputed forecast, SHAP, trading, risk, scenario and workflow results. Visitors can explore the results and ask rate-limited, source-cited market questions. Training, accounts and uploads remain available in the full local research workspace.
+## Live demo and engineering
+
+**[Open the live demo](https://energy-quant-ai.vercel.app/)** to explore the workspace without installing the full research environment. The public demonstration uses synthetic market data and precomputed research outputs to showcase the platform's analytical capabilities and user experience. It does not provide live commercial trading signals. The assistant is live and rate-limited, and the backend may take time to wake after inactivity.
+
+The full workspace provides authenticated dataset and document workflows. The repository includes modular services, input validation, account-scoped access, 56 passing backend tests and automated frontend build checks, reproducible notebooks, dataset attribution, baseline comparisons, and containerised deployment. Chronological splits and delayed features reduce leakage risk in the documented experiments.
+
+[Local setup and deployment](documentation/DEPLOYMENT.md) · [Research notebooks](notebooks/README.md) · [Dataset licensing](documentation/DATA_LICENSES.md) · [Release audit and dependency checks](documentation/RELEASE_AUDIT.md)
+
+## Applications and vision
+
+| Audience | Potential application |
+| --- | --- |
+| Market analysts and trading researchers | Investigate price drivers and compare hypotheses under consistent backtest assumptions. |
+| Renewable and power generation teams | Examine demand and generation forecasts, uncertainty and the effect of synthetic shocks. |
+| Quantitative researchers and risk teams | Compare model error, assess cost sensitivity, and review historical exposure and tail risk. |
+| Academic research groups | Reproduce benchmark results and teach chronological validation, explainability and evidence-based reporting. |
+
+Future directions include enterprise market intelligence, advanced forecasting services, scalable AI-assisted research and commercial decision support. These are product directions.
+
+## Author and license
+
+### Sania Firdous Shaik
+
+AI & Data Science Undergraduate · Aspiring AI Engineer & Tech Entrepreneur
+
+Building products at the intersection of AI, data science, quantitative research and software engineering. [GitHub](https://github.com/Sania-firdous-shaik) · [LinkedIn](https://www.linkedin.com/in/sania-firdous-shaik-)
+
+The public portfolio edition's original source code is available under the [MIT License](LICENSE). Third-party data and dependencies retain their own terms. Future commercial developments may be maintained separately under different licensing terms.
+
+EnergyQuant AI is intended for research and educational demonstration. Hypothetical trading results do not constitute financial advice or guarantee future performance.
